@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Correct Payment Proof Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f2f2f7;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .apple-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(229, 229, 234, 0.8);
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.03);
+        }
+        .apple-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(229, 229, 234, 0.6);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <div class="max-w-md w-full mx-auto p-3 sm:p-5 flex-grow flex flex-col justify-between space-y-4">
+
+        <!-- HEADER -->
+        <header class="apple-header rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center text-sm shadow-sm">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-sm font-black tracking-tight text-slate-900 uppercase">Payment Proof Portal</h1>
+                    <p class="text-[10px] text-indigo-600 font-bold flex items-center gap-1.5">
+                        <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> <span id="connectionText">Loading Master Sheet...</span>
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTAINER -->
+        <main class="flex-grow space-y-4">
+
+            <!-- ================= SCREEN 1: SEARCH INTERN (3+ LETTERS) ================= -->
+            <div id="screen1" class="apple-card rounded-2xl p-5 space-y-4 animate-fade-in">
+                <div class="space-y-1">
+                    <h2 class="text-xs font-black uppercase text-slate-900 tracking-tight">Step 1: Find Your Profile</h2>
+                    <p class="text-[11px] text-slate-500">Type at least 3 letters of your full name to search records.</p>
+                </div>
+
+                <div class="space-y-3 relative">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Intern Full Name</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="Type 3+ letters..." class="w-full pl-9 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- Autocomplete Dropdown List -->
+                    <div id="suggestionsBox" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-50 divide-y divide-slate-100">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= SCREEN 2: DETAILS & PAYMENT UPLOAD ================= -->
+            <div id="screen2" class="hidden apple-card rounded-2xl p-5 space-y-4 animate-fade-in">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="text-xs font-black uppercase text-slate-900 tracking-tight">Step 2: Submit Payment Details</h2>
+                        <p class="text-[10px] text-slate-500">Review your profile and upload correct payment proof</p>
+                    </div>
+                    <button type="button" onclick="goBackToScreen1()" class="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Change
+                    </button>
+                </div>
+
+                <!-- Profile Review Card -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center space-x-3.5">
+                    <div class="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center flex-shrink-0 shadow-inner">
+                        <img id="profilePhotoImg" src="" alt="Passport Photo" class="w-full h-full object-cover hidden" crossorigin="anonymous">
+                        <i id="profilePhotoFallback" class="fa-solid fa-user text-slate-300 text-base"></i>
+                    </div>
+                    <div class="overflow-hidden space-y-1 text-[11px]">
+                        <h3 id="dispName" class="font-black text-slate-900 truncate uppercase"></h3>
+                        <p class="text-slate-500 truncate"><span class="text-slate-400 text-[9px] uppercase font-bold">Father:</span> <span id="dispFather" class="font-semibold text-slate-700"></span></p>
+                        <p class="text-slate-500 truncate"><span class="text-slate-400 text-[9px] uppercase font-bold">Mobile:</span> <span id="dispMobile" class="font-semibold text-slate-700"></span></p>
+                    </div>
+                </div>
+
+                <!-- Payment Form -->
+                <form id="paymentForm" onsubmit="submitPaymentData(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">UPI Transaction RRN / Ref Number</label>
+                        <input type="text" id="upiRrn" required oninput="this.value = this.value.toUpperCase()" placeholder="e.g. UPI/243567890123" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 font-mono focus:outline-none focus:border-indigo-500 uppercase">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Upload Correct Payment Proof (Screenshot)</label>
+                        <input type="file" id="paymentProofFile" accept="image/*" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-black file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-black rounded-xl text-[11px] uppercase tracking-wider transition-all shadow-md">
+                        Submit Payment Verification
+                    </button>
+                </form>
+            </div>
+
+            <!-- ================= SUCCESS MODAL ================= -->
+            <div id="successModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
+                <div class="apple-card max-w-sm w-full rounded-2xl p-5 space-y-4 shadow-2xl bg-white text-center">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-xl mx-auto">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-xs font-black uppercase text-slate-900">Submitted Successfully!</h3>
+                        <p class="text-[11px] text-slate-500">Your verification details and payment proof have been successfully updated in the Google Sheet.</p>
+                    </div>
+                    <button onclick="resetPortal()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-[10px] uppercase transition-all shadow-sm">
+                        Submit Another Response
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="apple-header rounded-xl py-2 px-3 text-center text-[10px] text-slate-500 font-semibold shadow-sm">
+            Made by Darpan Sukla
+        </footer>
+
+    </div>
+
+    <script>
+        const MASTER_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTaRfrbp8Fjg21mLP2XGCsDphb-Y8Hm6YExmbV6_ryRqjHx8zw7EJcu2tiWfRvi9lY13uXUmWCwHccV/pub?gid=0&single=true&output=csv";
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbykxmBEIBKYTtisgDzN-AeLDd1WMNp0ykRjK1r6RDKuD7XEehcoGgba1TkuBEbtScU1-A/exec";
+
+        let masterData = [];
+        let selectedIntern = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                let res = await fetch(MASTER_CSV_URL);
+                let text = await res.text();
+                masterData = parseCSV(text);
+                
+                document.getElementById('connectionDot').className = "w-2 h-2 rounded-full bg-emerald-500";
+                document.getElementById('connectionText').innerText = `Master Sheet Ready (${masterData.length} records)`;
+            } catch (err) {
+                console.error("Load Error", err);
+                document.getElementById('connectionDot').className = "w-2 h-2 rounded-full bg-rose-500";
+                document.getElementById('connectionText').innerText = "Connection Failed";
+            }
+        });
+
+        function handleSearchInput() {
+            let query = document.getElementById('searchInput').value.trim().toLowerCase();
+            let box = document.getElementById('suggestionsBox');
+
+            selectedIntern = null;
+
+            if (query.length < 3) {
+                box.classList.add('hidden');
+                box.innerHTML = "";
+                return;
+            }
+
+            let matches = masterData.filter(row => {
+                let nameKey = Object.keys(row).find(k => k.toLowerCase().includes('name') && !k.toLowerCase().includes('father'));
+                let name = nameKey ? row[nameKey].toLowerCase() : "";
+                return name.includes(query);
+            });
+
+            if (matches.length === 0) {
+                box.innerHTML = `<div class="p-3 text-slate-400 text-xs text-center font-medium">No matching intern found</div>`;
+                box.classList.remove('hidden');
+                return;
+            }
+
+            box.innerHTML = "";
+            matches.forEach(row => {
+                let keys = Object.keys(row);
+                let nameKey = keys.find(k => k.toLowerCase().includes('name') && !k.toLowerCase().includes('father'));
+                let fatherKey = keys.find(k => k.toLowerCase().includes('father'));
+                let name = nameKey ? row[nameKey] : "";
+                let father = fatherKey ? row[fatherKey] : "";
+
+                box.innerHTML += `
+                    <div onclick='selectInternRecord(${JSON.stringify(row).replace(/'/g, "&#39;")})' class="p-3 hover:bg-indigo-50 cursor-pointer transition-colors text-xs">
+                        <p class="font-black text-slate-900 uppercase">${name}</p>
+                        <p class="text-[10px] text-slate-500">Father: ${father || 'N/A'}</p>
+                    </div>
+                `;
+            });
+            box.classList.remove('hidden');
+        }
+
+        function convertGoogleDriveUrl(url) {
+            if (!url) return "";
+            let match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://lh3.googleusercontent.com/d/${match[1]}=s220`;
+            }
+            return url;
+        }
+
+        function selectInternRecord(record) {
+            selectedIntern = record;
+            let keys = Object.keys(record);
+            let nameKey = keys.find(k => k.toLowerCase().includes('name') && !k.toLowerCase().includes('father'));
+            
+            document.getElementById('searchInput').value = nameKey ? record[nameKey] : "";
+            document.getElementById('suggestionsBox').classList.add('hidden');
+
+            proceedToScreen2();
+        }
+
+        function proceedToScreen2() {
+            if (!selectedIntern) return;
+
+            let keys = Object.keys(selectedIntern);
+            let nameKey = keys.find(k => k.toLowerCase().includes('name') && !k.toLowerCase().includes('father'));
+            let fatherKey = keys.find(k => k.toLowerCase().includes('father'));
+            let mobileKey = keys.find(k => k.toLowerCase().includes('mobile') || k.toLowerCase().includes('phone') || k.toLowerCase().includes('contact'));
+            let photoKey = keys.find(k => k.toLowerCase().includes('photo') || k.toLowerCase().includes('image') || k.toLowerCase().includes('passport') || k.toLowerCase().includes('url'));
+
+            document.getElementById('dispName').innerText = nameKey ? selectedIntern[nameKey] : "N/A";
+            document.getElementById('dispFather').innerText = fatherKey ? selectedIntern[fatherKey] : "N/A";
+            document.getElementById('dispMobile').innerText = mobileKey ? selectedIntern[mobileKey] : "N/A";
+
+            let rawPhotoUrl = photoKey ? selectedIntern[photoKey] : "";
+            let directPhotoUrl = convertGoogleDriveUrl(rawPhotoUrl);
+            
+            let imgEl = document.getElementById('profilePhotoImg');
+            let fallbackEl = document.getElementById('profilePhotoFallback');
+
+            if (directPhotoUrl) {
+                imgEl.src = directPhotoUrl;
+                imgEl.classList.remove('hidden');
+                fallbackEl.classList.add('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                fallbackEl.classList.remove('hidden');
+            }
+
+            document.getElementById('screen1').classList.add('hidden');
+            document.getElementById('screen2').classList.remove('hidden');
+        }
+
+        function goBackToScreen1() {
+            document.getElementById('screen2').classList.add('hidden');
+            document.getElementById('screen1').classList.remove('hidden');
+        }
+
+        async function submitPaymentData(e) {
+            e.preventDefault();
+            let submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerText = "Submitting Data...";
+            submitBtn.disabled = true;
+
+            let keys = Object.keys(selectedIntern);
+            let nameKey = keys.find(k => k.toLowerCase().includes('name') && !k.toLowerCase().includes('father'));
+            let fatherKey = keys.find(k => k.toLowerCase().includes('father'));
+            let mobileKey = keys.find(k => k.toLowerCase().includes('mobile') || k.toLowerCase().includes('phone') || k.toLowerCase().includes('contact'));
+            let photoKey = keys.find(k => k.toLowerCase().includes('photo') || k.toLowerCase().includes('image') || k.toLowerCase().includes('passport') || k.toLowerCase().includes('url'));
+
+            let fileInput = document.getElementById('paymentProofFile');
+            let fileBase64 = "";
+
+            if (fileInput.files.length > 0) {
+                fileBase64 = await toBase64(fileInput.files[0]);
+            }
+
+            let payload = {
+                fullName: nameKey ? selectedIntern[nameKey] : "",
+                fatherName: fatherKey ? selectedIntern[fatherKey] : "",
+                mobile: mobileKey ? selectedIntern[mobileKey] : "",
+                photoUrl: photoKey ? selectedIntern[photoKey] : "",
+                upiRrn: document.getElementById('upiRrn').value,
+                paymentProof: fileBase64,
+                fileName: fileInput.files[0] ? fileInput.files[0].name : "No File"
+            };
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                console.error("Submission error", err);
+            }
+
+            submitBtn.innerText = "Submit Payment Verification";
+            submitBtn.disabled = false;
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                let reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function resetPortal() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('paymentForm').reset();
+            document.getElementById('searchInput').value = "";
+            document.getElementById('screen2').classList.add('hidden');
+            document.getElementById('screen1').classList.remove('hidden');
+            selectedIntern = null;
+        }
+
+        function parseCSV(text) {
+            let lines = text.split("\n");
+            let headers = parseCSVLine(lines[0]);
+            let result = [];
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                let currentline = parseCSVLine(lines[i]);
+                let obj = {};
+                for (let j = 0; j < headers.length; j++) {
+                    obj[headers[j].trim()] = currentline[j] ? currentline[j].trim() : "";
+                }
+                result.push(obj);
+            }
+            return result;
+        }
+
+        function parseCSVLine(text) {
+            let result = [], startValueIdx = 0, inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                let c = text[i];
+                if (c === '"') inQuotes = !inQuotes;
+                else if (c === ',' && !inQuotes) {
+                    result.push(text.substring(startValueIdx, i).trim().replace(/^"|"$/g, ''));
+                    startValueIdx = i + 1;
+                }
+            }
+            result.push(text.substring(startValueIdx).trim().replace(/^"|"$/g, ''));
+            return result;
+        }
+    </script>
+</body>
+</html>
